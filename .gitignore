@@ -1,0 +1,40 @@
+# Build outputs
+bin/
+obj/
+[Bb]uild/
+[Dd]ist/
+*.dll
+*.exe
+*.pdb
+*.apworld
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# IDE files
+.vscode/
+.idea/
+.vs/
+*.user
+*.suo
+
+# Game files and BepInEx
+BepInEx/
+*_Data/
+interop/
+
+# Local configuration and private data
+*.cfg
+*.log
+*.sav
+.env
+.env.*
+backups/
+saves/
+
+# Operating system files
+.DS_Store
+Thumbs.db
