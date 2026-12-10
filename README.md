@@ -30,7 +30,26 @@ This project was developed with extensive assistance from OpenAI's ChatGPT.
 
 AI assistance was used to generate and revise C# and Python source code, investigate bugs, develop Archipelago integration logic, optimize seed generation, prepare installation scripts, and create documentation.
 
-As the project maintainer, I directed the development process, defined gameplay requirements, selected features and configuration options, and performed practical in-game testing, including multiple online multiplayer alpha tests.
+### My Role in Development
+
+As the project maintainer, I provided the gameplay ideas, feature concepts, design decisions, balancing requirements, and functional specifications. ChatGPT translated these ideas and requirements into technical implementations and assisted with debugging and code revisions.
+
+This collaborative approach was particularly important during the development of the final quality-of-life features:
+
+- **Progressive Auto Collect:** Global collection of finished potions, including color prioritization, available hand capacity, and progressive cooldown reductions.
+- **Progressive Auto Shelve:** Global shelving of eligible held potions, progressive cooldown reductions, and integration with existing gameplay restrictions.
+- **Progressive Sprint:** Additional sprint speed upgrades while preserving normal walking speed.
+- **Quality-of-Life HUD:** Cooldown displays, keybind assignments, and interface adjustments.
+
+I defined the desired gameplay behavior, provided feedback during development, requested corrections, and tested the resulting implementations in the actual game.
+
+### Testing and Development Decisions
+
+Throughout development, I performed extensive practical testing, including multiple online multiplayer alpha tests, progression and softlock testing, performance comparisons, configuration testing, and gameplay regression tests.
+
+Development decisions were based on practical test results and feedback. AI-generated implementations were repeatedly revised when they did not meet the intended gameplay requirements or failed during testing.
+
+### Responsibility and Maintenance
 
 I take responsibility for the code published in this repository and for maintaining and supporting this project.
 
