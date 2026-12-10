@@ -19,4 +19,7 @@ See [Windows](docs/Installation-Windows.md) or [Linux / Proton](docs/Installatio
 RC1 passed the reported build, seed, connection, starting skill, F6/F7, sprint, HUD and dynamic license tests on Linux. Universal Tracker and reconnect were not retested for RC1. Windows installation is not yet validated. This is not a claim of official Archipelago approval.
 
 ## License
-Pending maintainer selection and review of redistribution rights. Do not publish this staging package until licensing is resolved.
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
+
+A Place for Every Potion is a separate commercial game. This project is an unofficial Archipelago integration and does not include proprietary game binaries.
