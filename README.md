@@ -23,3 +23,17 @@ RC1 passed the reported build, seed, connection, starting skill, F6/F7, sprint, 
 This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
 
 A Place for Every Potion is a separate commercial game. This project is an unofficial Archipelago integration and does not include proprietary game binaries.
+
+## Development Transparency & AI Disclosure
+
+This project was developed with extensive assistance from OpenAI's ChatGPT.
+
+AI assistance was used to generate and revise C# and Python source code, investigate bugs, develop Archipelago integration logic, optimize seed generation, prepare installation scripts, and create documentation.
+
+As the project maintainer, I directed the development process, defined gameplay requirements, selected features and configuration options, and performed practical in-game testing, including multiple online multiplayer alpha tests.
+
+I take responsibility for the code published in this repository and for maintaining and supporting this project.
+
+The source code is publicly available for inspection, review, and community contributions. Bug reports, technical feedback, and constructive criticism are welcome.
+
+This is an unofficial Archipelago integration and is not affiliated with the original game developers or officially endorsed by the Archipelago project.
