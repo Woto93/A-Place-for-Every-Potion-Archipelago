@@ -1,0 +1,838 @@
+﻿# Q. What is this file?
+# A. This file contains options which allow you to configure your multiworld experience while allowing
+#    others to play how they want as well.
+#
+# Q. How do I use it?
+# A. The options in this file are weighted. This means the higher number you assign to a value, the
+#    more chances you have for that option to be chosen. For example, an option like this:
+#
+#    map_shuffle:
+#      on: 5
+#      off: 15
+#
+#    Means you have 5 chances for map shuffle to occur, and 15 chances for map shuffle to be turned
+#    off.
+#
+# Q. I've never seen a file like this before. What characters am I allowed to use?
+# A. This is a .yaml file. You are allowed to use most characters.
+#    To test if your yaml is valid or not, you can use this website:
+#        http://www.yamllint.com/
+#    You can also verify that your Archipelago options are valid at this site:
+#        https://archipelago.gg/check
+
+# Your name in-game, limited to 16 characters.
+#     {player} will be replaced with the player's slot number.
+#     {PLAYER} will be replaced with the player's slot number, if that slot number is greater than 1.
+#     {number} will be replaced with the counter value of the name.
+#     {NUMBER} will be replaced with the counter value of the name, if the counter value is greater than 1.
+name: Player{number}
+
+# Used to describe your yaml. Useful if you have multiple files.
+description: Default A Place for Every Potion Template
+
+game: A Place for Every Potion
+requires:
+  version: 0.6.7 # Version of Archipelago required for this yaml to work as expected.
+
+A Place for Every Potion:
+  ################
+  # Game Options #
+  ################
+  progression_balancing:
+    # A system that can move progression earlier, to try and prevent the player from getting stuck and bored early.
+    # 
+    # A lower setting means more getting stuck. A higher setting means less getting stuck.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 99
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-99: 0 # random value between 0 and 99
+    disabled: 0 # equivalent to 0
+    normal: 50 # equivalent to 50
+    extreme: 0 # equivalent to 99
+
+  accessibility:
+    # Set rules for reachability of your items/locations.
+    # 
+    # **Full:** ensure everything can be reached and acquired.
+    # 
+    # **Minimal:** ensure what is needed to reach your goal can be acquired.
+    full: 50
+    minimal: 0
+
+  combined_unlocks:
+    # Enable combined color, section and potion bundle unlock restrictions. When false, shelf_unlock_mode selects the legacy system.
+    'false': 50
+    'true': 0
+
+  color_unlock:
+    # Enable color unlock restrictions in combined mode.
+    'false': 0
+    'true': 50
+
+  section_unlock:
+    # Enable section unlock restrictions in combined mode.
+    'false': 0
+    'true': 50
+
+  victory_condition:
+    # full_lab: correctly shelve all 4,160 potions.
+    # potion_count: reach a configured shelving target
+    # mixed_potion_count: finish the configured number of potions without necessarily shelving them.
+    # Select the personal victory target. Choose full lab, shelved count or mixed count.
+    full_lab: 50
+    potion_count: 0
+    mixed_potion_count: 0
+
+  potion_goal:
+    # Number of correctly shelved potions required for potion_count victory.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 4160
+    500: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-4160: 0 # random value between 1 and 4160
+
+  mixed_potion_goal:
+    # Number of finished potions required for mixed_potion_count victory. A finished potion contains
+    # four essences of the same family. This target does not require placing those potions on
+    # shelves.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 4160
+    500: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-4160: 0 # random value between 1 and 4160
+
+  trap_percentage:
+    # Applies to available filler slots, not to the entire item pool. A value of 0 reserves no
+    # filler slots for traps; 100 reserves all eligible filler slots. Enabled trap types determine
+    # which traps can appear.
+    # Percentage of filler slots reserved for enabled traps.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  death_link:
+    # Enable receiving and sending DeathLink events. Received events trigger the trap effects.
+    'false': 50
+    'true': 0
+
+  death_link_duration:
+    # Only relevant when DeathLink is enabled. Sets the duration of timed effects caused by a
+    # received DeathLink event; ordinary traps use trap_duration instead.
+    # Duration of all timed DeathLink effects, in seconds.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 5
+    # Maximum value is 120
+    30: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-5-120: 0 # random value between 5 and 120
+
+  trap_duration:
+    # Controls the length of ordinary timed trap effects. Instant effects such as Drop Everything do
+    # not become timed effects merely by changing this value.
+    # Temporary trap duration in seconds.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 5
+    # Maximum value is 120
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-5-120: 0 # random value between 5 and 120
+
+  trap_separator_lock:
+    # Allow the Separator Lock trap in the filler pool.
+    'false': 50
+    'true': 0
+
+  trap_auto_shelve_lock:
+    # Allow the Auto Shelve Lock trap in the filler pool.
+    'false': 50
+    'true': 0
+
+  trap_sprint_lock:
+    # Allow the Sprint Lock trap in the filler pool.
+    'false': 50
+    'true': 0
+
+  trap_jump_lock:
+    # Allow the Jump Lock trap in the filler pool.
+    'false': 50
+    'true': 0
+
+  trap_drop_everything:
+    # Allow the Drop Everything trap in the filler pool.
+    'false': 50
+    'true': 0
+
+  potion_bundle_unlock:
+    # In combined unlock mode, require potion bundle unlock items in addition to any enabled color
+    # and section restrictions. Disable to remove the bundle layer.
+    'false': 0
+    'true': 50
+
+  filler_message:
+    # Enable Hot Air filler messages.
+    'false': 0
+    'true': 50
+
+  mysterious_notes:
+    # Enable Mysterious Note hint filler.
+    'false': 50
+    'true': 0
+
+  mysterious_note_percentage:
+    # Percentage of eligible filler allocated to Mysterious Notes when mysterious_notes is enabled. Notes provide hints rather than progression unlocks.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    2: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  mysterious_notes_own_weight:
+    # Relative weight for hints about your own items.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    50: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  mysterious_notes_other_weight:
+    # Relative selection weight for hints about other players rather than your own world. This is a
+    # relative weight, not a guaranteed percentage of notes. Depends on the enabled note hint
+    # filters.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    50: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  mysterious_notes_local:
+    # Allow local Mysterious Note hints.
+    'false': 0
+    'true': 50
+
+  mysterious_notes_remote:
+    # Allow remote Mysterious Note hints.
+    'false': 0
+    'true': 50
+
+  mysterious_notes_prioritize_skills:
+    # Prioritize skill items in Mysterious Note hints.
+    'false': 0
+    'true': 50
+
+  potion_milestone_mode:
+    # scaled uses predefined milestone thresholds
+    # custom uses potion_milestone_interval.
+    # Milestones award checks for total progress, rather than for a specific bottle.
+    # Global potion milestones; mixed for Mixed Potion Count, shelved otherwise.
+    scaled: 50
+    custom: 0
+
+  potion_milestone_interval:
+    # For example, 25 creates milestones at 25, 50, 75 and so on. Smaller intervals create more
+    # locations. Only used in custom milestone mode.
+    # Custom milestone spacing; ignored in scaled mode.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 100
+    25: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-100: 0 # random value between 1 and 100
+
+  section_completion_checks:
+    # There are 52 sections in the full lab. Each section must contain all 80 correctly shelved
+    # potions for its completion check. Requires shelving sanity.
+    # One check for each section of 80 correctly shelved potions.
+    'false': 0
+    'true': 50
+
+  shelf_completion_checks:
+    # There are 13 color shelves, each containing four sections. Completing all 320 positions of a
+    # shelf awards its check. Requires shelving sanity.
+    # One check for each color shelf of 320 correctly shelved potions.
+    'false': 0
+    'true': 50
+
+  potion_mixing_checks:
+    # Awards a location check when an individual potion is finished. This is separate from placing
+    # the finished potion on its correct shelf. Mixed Potion Count requires mixing sanity.
+    # Mixing Sanity adds 4,160 location checks and can increase seed generation time.
+    'false': 50
+    'true': 0
+
+  potion_shelving_checks:
+    # Enable individual shelving count checks. Victory rules may adjust this setting.
+    'false': 0
+    'true': 50
+
+  potion_bundle_size:
+    # Controls the number of potions grouped into one unlock bundle in combined mode. Larger bundles
+    # generally require fewer unlock items. Use 0 for custom random bundle sizes.
+    # Fixed size, or 0 for custom seed-dependent random sizes.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 50
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-50: 0 # random value between 0 and 50
+
+  potion_bundle_colors:
+    # Limits how many distinct potion label families may appear in a bundle. 1 restricts a bundle to
+    # one family; 13 allows every family. Use 0 to draw a limit from the configured random bounds.
+    # Maximum distinct label families, or 0 for custom random limits.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 13
+    13: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-13: 0 # random value between 0 and 13
+
+  potion_bundle_random_min:
+    # Minimum random potion bundle size when potion_bundle_size is 0.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 50
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-50: 0 # random value between 1 and 50
+
+  potion_bundle_random_max:
+    # Maximum random potion bundle size when potion_bundle_size is 0.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 50
+    50: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-50: 0 # random value between 1 and 50
+
+  beaker_bundle_random_min:
+    # Lower bound for randomly sized beaker unlock bundles. Used when beaker_bundle_size is 0. Keep
+    # this at or below beaker_bundle_random_max.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 50
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-50: 0 # random value between 1 and 50
+
+  beaker_bundle_random_max:
+    # Upper bound for randomly sized beaker unlock bundles. Used when beaker_bundle_size is 0. Keep
+    # this at or above beaker_bundle_random_min.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 50
+    50: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-50: 0 # random value between 1 and 50
+
+  potion_bundle_colors_random_min:
+    # Lower bound for the randomly selected maximum number of families per potion bundle. Used when
+    # potion_bundle_colors is 0.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 13
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-13: 0 # random value between 1 and 13
+
+  potion_bundle_colors_random_max:
+    # Upper bound for the randomly selected family limit. Used when potion_bundle_colors is 0. Keep
+    # it at or above the corresponding minimum.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 13
+    13: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-13: 0 # random value between 1 and 13
+
+  potion_bundle_randomization:
+    # Choose random potion bundle sizes per seed or per bundle.
+    per_seed: 50
+    per_bundle: 0
+
+  beaker_bundle_randomization:
+    # per_seed draws one random bundle size for the seed; per_bundle draws separately for each
+    # beaker bundle. Relevant only for random beaker bundle sizes.
+    # Draw custom random values once per seed or separately for each bundle.
+    per_seed: 50
+    per_bundle: 0
+
+  starting_bundles:
+    # Number of potion bundles unlocked at the start in combined mode. The effective count cannot
+    # exceed the number of generated bundles. Other enabled unlock restrictions still apply.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 4160
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-4160: 0 # random value between 1 and 4160
+
+  hide_finished_potions:
+    # Visual cleanup for Mixed Potion Count when shelving checks are disabled. Safely resting
+    # finished potions can be hidden; this is not an additional check or a shelving action.
+    # Hide safely resting finished potions in Mixed Potion Count without shelving checks.
+    'false': 50
+    'true': 0
+
+  hide_unshelvable_potions:
+    # Reduces visual clutter from loose potions whose contents cannot match an available family.
+    # Does not grant ownership or unlock a shelf. Empty unlocked vessels remain visible under this
+    # filter.
+    # Hide unlocked loose nonempty potions with no essence matching an available family. Empty unlocked vessels are not filtered; beaker ownership is independent.
+    'false': 0
+    'true': 50
+
+  shelf_unlock_mode:
+    # Legacy unlock selection when combined_unlocks is false. all opens all families; color unlocks
+    # whole families; section unlocks sections; potion unlocks packs of individual potion positions.
+    # All families available initially, or unlock families with items.
+    all: 50
+    color: 0
+    section: 0
+    potion: 0
+
+  potion_pack_size:
+    # Only relevant to legacy potion unlock mode. Each unlock covers a pack of the selected size.
+    # Smaller packs provide finer-grained progression.
+    # Number of bottles per unlock in potion mode.
+    one: 0
+    five: 0
+    ten: 0
+    twenty: 50
+    forty: 0
+
+  starting_shelves:
+    # Number of color families initially unlocked when color restrictions apply. Each family
+    # contains 320 potion positions. Other enabled unlock layers may still restrict access.
+    # Number of initially available families in color mode.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 13
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-13: 0 # random value between 1 and 13
+
+  starting_sections:
+    # Number of initially unlocked sections when section restrictions apply. Each section contains
+    # 80 potion positions. Other enabled unlock layers may still restrict access.
+    # Number of initially available sections in section mode.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 52
+    1: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-52: 0 # random value between 1 and 52
+
+  starting_shelf:
+    # Selects the first family in the starting unlock order. Choose a named family for a preferred
+    # start, or random to let the generator choose. Does not by itself enable shelf restrictions.
+    # First family; red remains a legacy alias for Vitality.
+    vitality: 50
+    random: 0
+    arcana: 0
+    vigor: 0
+    might: 0
+    swiftness: 0
+    remedy: 0
+    sorcery: 0
+    charms: 0
+    wards: 0
+    fortune: 0
+    veils: 0
+    venoms: 0
+    curses: 0
+
+  start_mode:
+    # new_game starts with native new-game progression.
+    # new_game_plus starts with all native skills and no skill checks.
+    # new_game_plus_fresh allows a fresh progression setup with optional starting_skills.
+    # Native starting mode. New Game Plus has all skills and no skill checks.
+    new_game: 0
+    new_game_plus: 0
+    new_game_plus_fresh: 50
+
+  starting_skills:
+    # Starting skills for new_game_plus_fresh. This is a dictionary, not a weighted choice.
+    # Leave {} for no explicitly requested starting skills. To customize, remove the {}
+    # line and uncomment the desired entries below. Prerequisites are granted automatically.
+    # Boolean skills use true or false; progressive skills use integer ranks (not weights).
+    # 
+    # Native single-rank skills:
+    # step_back: false          # Step Back ability.
+    # sprint: false             # Native Sprint ability.
+    # cohort_sight: false       # Cohort Sight ability.
+    # shelf_pour: false         # Shelf Pour ability.
+    # auto_shelve: false        # Native Auto Shelve ability.
+    # 
+    # Native progressive skills (0 = no explicitly requested ranks):
+    # extra_hand: 0             # 0 to extra_hand_max_level (4-12); hand capacity.
+    # greater_vat: 0            # 0 to greater_vat_max_level (4-12); vat capacity.
+    # apron: 0                  # 0 to apron_max_level (4-12); apron capacity.
+    # big_jump: 0               # 0-2; Big Jump upgrades.
+    # kinship_sight: 0          # 0-4; Kinship Sight upgrades.
+    # separator_holder: 0       # 0-4; separator holder upgrades.
+    # separator_loop: 0         # 0 to separator_loop_max_level (6-12); loop capacity.
+    # separator_vat_link: 0     # 0-2; separator vat link upgrades.
+    # Separator Holder rank 4 and Separator Loop rank 1 are granted automatically.
+    # 
+    # Optional progressive quality-of-life upgrades:
+    # The corresponding top-level option must be enabled for a nonzero starting rank.
+    # These ranks count additional upgrades, not the native prerequisite skill.
+    # progressive_auto_collect: 0  # 0-3; F6 collects finished loose potions globally.
+    #   Rank 1: 30s; rank 2: 15s; rank 3: 5s cooldown.
+    # progressive_auto_shelve: 0   # 0-5; F7 shelves eligible held finished potions globally.
+    #   Rank 1: 60s; rank 2: 45s; rank 3: 30s; rank 4: 15s; rank 5: 5s cooldown.
+    #   Native Auto Shelve is automatically granted for nonzero ranks.
+    # progressive_sprint: 0       # 0-5; +10/20/30/40/50% native sprint speed.
+    #   Native Sprint is automatically granted for nonzero ranks; walking is unchanged.
+    {}
+
+  progressive_sprint:
+    # Adds five optional Sprint upgrades, each adding 10% of native sprint speed. Walking is unchanged.
+    'false': 50
+    'true': 0
+
+  progressive_auto_collect:
+    # Adds three optional Auto Collect upgrades. F6 collects finished loose potions globally. Cooldowns: 30, 15, 5 seconds.
+    'false': 50
+    'true': 0
+
+  progressive_auto_shelve:
+    # Adds five optional Auto Shelve upgrades. F7 shelves eligible held finished potions globally. Cooldowns: 60, 45, 30, 15, 5 seconds. Requires native Auto Shelve.
+    'false': 50
+    'true': 0
+
+  potion_license:
+    # Enables a separate limit on the number of completed potions. Receiving progressive license
+    # items increases the permitted total. Unlocking a shelf does not itself increase this limit.
+    # Limit completed potions by progressive licenses.
+    'false': 0
+    'true': 50
+
+  starting_potion_limit:
+    # Initial number of potions permitted before receiving additional licenses. Only relevant when
+    # potion_license is enabled. Lower values make early progression more restrictive.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 4160
+    50: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-4160: 0 # random value between 1 and 4160
+
+  potion_license_mode:
+    # fixed uses potion_license_size for license progression. dynamic enables the dynamic license
+    # sizing system with configured minimum and maximum sizes. Only relevant when licenses are
+    # enabled.
+    fixed: 50
+    dynamic: 0
+
+  potion_license_min_size:
+    # Minimum configured size for dynamic potion licenses. Keep it at or below
+    # potion_license_max_size. Not the starting potion limit.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 2
+    # Maximum value is 5
+    2: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-2-5: 0 # random value between 2 and 5
+
+  potion_license_max_size:
+    # Maximum configured size for dynamic potion licenses. Keep it at or above
+    # potion_license_min_size. Not the total number of licenses.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 2
+    # Maximum value is 5
+    5: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-2-5: 0 # random value between 2 and 5
+
+  potion_license_size:
+    # Number of additional completed potions permitted per fixed-size license. For example, a
+    # starting limit of 50 and a size of 10 permit 60 after one license. Only relevant when licenses
+    # are enabled.
+    # Larger licenses make BK Mode less restrictive and can reduce seed generation time.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 4160
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-4160: 0 # random value between 1 and 4160
+
+  potion_license_remote_only:
+    # In multiplayer, restrict this player's license items to other players' worlds. This encourages
+    # cross-world progression; it does not make all other items remote.
+    # Place licenses outside this player's world in multiplayer.
+    'false': 0
+    'true': 50
+
+  skill_purchase_lock:
+    # When enabled, skill progression is controlled through Archipelago checks and items instead of
+    # spending native skill points manually.
+    # Replace spendable skill points with individual checks and disable manual purchases.
+    'false': 0
+    'true': 50
+
+  beaker_start_mode:
+    # locked starts with locked beakers; empty_only and filled_only grant ownership based on
+    # original contents; limited_empty grants a configured number of empty beakers; vanilla disables
+    # the beaker unlock and check system.
+    # Initial beaker ownership based on original contents. Vanilla disables beaker checks and unlocks.
+    locked: 50
+    empty_only: 0
+    filled_only: 0
+    vanilla: 0
+    limited_empty: 0
+
+  starting_beakers:
+    # Only used in limited_empty mode. Controls initial ownership of empty beakers, not the number
+    # of potion bottles or the hand capacity.
+    # Number of initially owned empty beakers in limited_empty mode.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 1
+    # Maximum value is 218
+    20: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-1-218: 0 # random value between 1 and 218
+
+  beaker_bundle_size:
+    # Number of beakers grouped per unlock bundle. Use 0 for random sizes within the configured
+    # beaker bounds. Larger bundles generally mean fewer unlock items.
+    # Beakers per bundle, 1-50, or random using configured bounds.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 50
+    10: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-50: 0 # random value between 0 and 50
+
+  beaker_checks:
+    # Adds a location check for stowing each unlocked beaker. Beaker ownership alone is not the
+    # stowing check. Ignored in vanilla beaker mode.
+    # Award one check for stowing each unlocked beaker; ignored in vanilla mode.
+    'false': 50
+    'true': 0
+
+  beaker_local_only:
+    # Restricts items placed at this player's beaker locations to items belonging to this player.
+    # Does not force every beaker unlock item to be local.
+    # Only items for the owner may be placed at beaker locations.
+    'false': 50
+    'true': 0
+
+  potion_shelved_local_percentage:
+    # Restricts an evenly distributed share of count-based shelving locations to items for their
+    # owner. 0 imposes no restriction; 100 makes all such locations local. Other location types are
+    # unaffected by this setting.
+    # Percentage of count-based shelving checks restricted to the owner, evenly spaced.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 0
+    # Maximum value is 100
+    0: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-0-100: 0 # random value between 0 and 100
+
+  extra_hand_max_level:
+    # Controls the maximum obtainable Extra Hand rank, not the starting rank. Ranks above the native
+    # maximum of 4 extend the hand capacity system.
+    # Experimental maximum rank for Extra Hand.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 4
+    # Maximum value is 12
+    4: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-4-12: 0 # random value between 4 and 12
+
+  greater_vat_max_level:
+    # Controls the maximum obtainable Greater Vat rank. Ranks above 4 extend the native vat capacity
+    # progression; this does not change starting skills.
+    # Experimental maximum rank for Greater Vat.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 4
+    # Maximum value is 12
+    4: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-4-12: 0 # random value between 4 and 12
+
+  apron_max_level:
+    # Controls the maximum obtainable Apron rank. Ranks above 4 extend apron storage progression;
+    # this does not change starting skills.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 4
+    # Maximum value is 12
+    4: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-4-12: 0 # random value between 4 and 12
+
+  separator_loop_max_level:
+    # Controls the maximum obtainable Separator Loop rank. 6 is the native maximum; higher ranks
+    # extend the loop progression up to rank 12.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 6
+    # Maximum value is 12
+    6: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-6-12: 0 # random value between 6 and 12
+
+  separator_loop_max_capacity:
+    # Target extended loop capacity at rank 12. This is a capacity setting, not a starting rank or a
+    # direct grant of separator upgrades.
+    # Maximum extended separator capacity at rank 12; native ranks remain unchanged.
+    #
+    # You can define additional values between the minimum and maximum values.
+    # Minimum value is 100
+    # Maximum value is 500
+    100: 50
+    random: 0
+    random-low: 0 # random value weighted towards lower values
+    random-high: 0 # random value weighted towards higher values
+    random-range-100-500: 0 # random value between 100 and 500
+
+  extended_grant_test:
+    # Development-only option for testing extended hand and vat ranks without normal item
+    # progression. Leave false for regular seeds.
+    # Precollect all configured hand and vat ranks for disposable testing.
+    'false': 50
+    'true': 0
+
+  ###########################
+  # Item & Location Options #
+  ###########################
+  local_items:
+    # Forces these items to be in their native world.
+    []
+
+  non_local_items:
+    # Forces these items to be outside their native world.
+    []
+
+  start_inventory:
+    # Start with the specified amount of these items. Example: "Bomb: 1"
+    {}
+
+  start_hints:
+    # Start with these item's locations prefilled into the ``!hint`` command.
+    []
+
+  start_location_hints:
+    # Start with these locations and their item prefilled into the ``!hint`` command.
+    []
+
+  exclude_locations:
+    # Prevent these locations from having an important item.
+    []
+
+  priority_locations:
+    # Prevent these locations from having an unimportant item.
+    []
+
+  item_links:
+    # Share part of your item pool with other players.
+    []
+
+  plando_items:
+    # Generic items plando.
+    []

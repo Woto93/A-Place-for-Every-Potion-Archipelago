@@ -1,0 +1,10 @@
+{
+  "game": "A Place for Every Potion",
+  "world_version": "1.0.0-rc1",
+  "minimum_ap_version": "0.6.7",
+  "authors": [
+    "APFEP Archipelago contributors"
+  ],
+  "version": 9,
+  "compatible_version": 9
+}

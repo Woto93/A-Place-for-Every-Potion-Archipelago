@@ -1,0 +1,60 @@
+using System;
+using System.Reflection;
+using System.Collections.Generic;
+using UnityEngine;
+using HarmonyLib;
+
+// Native batch adapter. No direct writes to inventory, slots or AP checks.
+internal static class QoLShelve {
+ static object pop;
+ static float until;
+ static Action<string> log = _=>{};
+ static MethodInfo held, homes, shelve;
+ static PropertyInfo count, item;
+ static bool busy;
+ internal static void Install(Harmony h, Action<string> writer) {
+  log=writer;
+  var a=Assembly.Load("CodeBase");
+  var p=a.GetType("CodeBase.Components.Lab.LabPotionsPopulator",true);
+  var f=a.GetType("CodeBase.Components.Hero.HeroFacade",true);
+  held=AccessTools.Method(p,"HeldPotions"); homes=AccessTools.Method(p,"CollectFreeHomes"); shelve=AccessTools.Method(f,"ShelveInto");
+  if(held==null||homes==null||shelve==null||homes.GetParameters().Length!=2||shelve.GetParameters().Length!=4)throw new InvalidOperationException("QoL native signatures unavailable");
+  var list=homes.GetParameters()[1].ParameterType;
+  count=list.GetProperty("Count"); item=list.GetProperty("Item");
+  if(count==null||item==null)throw new InvalidOperationException("QoL native list access unavailable");
+  h.Patch(AccessTools.Method(p,"Report",new[]{typeof(int),typeof(int),typeof(int),typeof(int)}),postfix:new HarmonyMethod(typeof(QoLShelve).GetMethod(nameof(CaptureLab))));
+  h.Patch(AccessTools.Method(p,"OnDestroy"),prefix:new HarmonyMethod(typeof(QoLShelve).GetMethod(nameof(ClearLab))));
+ }
+ public static void CaptureLab(object __instance){pop=__instance;log("QOL SHELVE LAB CAPTURED");}
+ public static void ClearLab(){pop=null;until=0;}
+ static object Read(object o,string name)=>o?.GetType().GetProperty(name)?.GetValue(o);
+ internal static float Remaining=>Math.Max(0,until-Time.realtimeSinceStartup);
+ internal static int Activate(){
+  if(busy||ProgressiveQoL.ShelveLevel<2||Remaining>0||Traps.ShelveBlocked){log("QOL SHELVE SKIP busy/level/cooldown/trap");return 0;}
+  object hero=null;
+  if(pop==null){log("QOL SHELVE SKIP lab missing");return 0;}
+  int moved=0;busy=true;
+  try{
+   hero=QoLCollect.Hero;if(hero==null){log("QOL SHELVE SKIP hero missing");return 0;}
+   if(!(Read(pop,"IsPopulated") is bool ready&&ready)||!(Read(hero,"IsSetup") is bool setup&&setup)){log("QOL SHELVE SKIP populated="+Read(pop,"IsPopulated")+" setup="+Read(hero,"IsSetup"));return 0;}
+   var snapshot=QoLCollect.HandSnapshot();log("QOL SHELVE HAND count="+snapshot.Count);
+   foreach(var bottle in snapshot){
+    if(Traps.ShelveBlocked)break;
+    if(QoLCollect.FinishedColor(bottle)==null){log("QOL SHELVE SKIP bottle not eligible uid="+Read(bottle,"Uid"));continue;}
+    if(!(Read(bottle,"Uid") is int uid)||!ColorUnlock.CompletionAllowed(uid))continue;
+    var slots=Activator.CreateInstance(homes.GetParameters()[1].ParameterType);
+    homes.Invoke(pop,new[]{bottle,slots});
+    log("QOL SHELVE HOMES uid="+uid+" count="+count.GetValue(slots));
+    for(int i=0;i<(int)count.GetValue(slots);i++){
+     var slot=item.GetValue(slots,new object[]{i});
+     if(!(slot is Component c)||c==null||!c.gameObject.activeInHierarchy||QoLCollect.Flag(slot,"IsOccupied",true))continue;
+     
+     // CollectFreeHomes supplies native matching free slots; ShelveInto performs native validation.
+     bool ok=shelve.Invoke(hero,new object[]{bottle,slot,false,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;break;}
+    }
+   }
+  }catch(Exception e){log("QOL SHELVE ERROR "+e.GetBaseException().Message);}
+  finally{if(moved>0)until=Time.realtimeSinceStartup+ProgressiveQoL.ShelveCooldown;busy=false;}
+  return moved;
+ }
+}
