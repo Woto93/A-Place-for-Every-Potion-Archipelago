@@ -2,6 +2,8 @@
 
 **1.0 RC1 / Public Beta** — unofficial game integration. Requires a legally obtained copy of the game, Archipelago 0.6.7 or later (minimum declared version), and BepInEx Unity IL2CPP with generated interop assemblies.
 
+> **BepInEx requirement and compatibility:** This integration uses BepInEx Unity IL2CPP to load the C# game mod. BepInEx 7.2 was used during development and testing. Newer BepInEx versions have not been tested, and compatibility with them is unknown. We recommend using the tested version for RC1.
+
 ## Features
 - Multiworld item and location synchronization; skill, shelf, section, potion bundle and beaker unlocks.
 - Full lab (4,160 potions), shelving count or mixing count victory goals.
@@ -9,13 +11,21 @@
 - Optional progressive Auto Collect (F6), Auto Shelve (F7) and Sprint; configurable starting skills.
 - Local backup and reconnect support; hybrid server backup is tentatively planned for 1.2.
 
-## Installation
-See [Windows](docs/Installation-Windows.md) or [Linux / Proton](docs/Installation-Linux.md). Install the matching `a_place_for_every_potion.apworld` in Archipelago's `custom_worlds` directory, removing older copies. Generate Template Options in the Launcher and configure a player YAML. Generate a seed, start or join the room, then connect from the game menu using the room host, port, slot and password if required.
+## Installation and first connection
+
+Start with the [Getting Started guide](docs/Getting-Started.md) for the complete installation, room connection and first-start procedure. Platform-specific instructions are available for [Windows](docs/Installation-Windows.md) and [Linux / Proton](docs/Installation-Linux.md).
+
+> [!IMPORTANT]
+> After connecting successfully in the Archipelago menu, select **Start AP save (restart required)**. The game closes intentionally. Launch it again through Steam so the integration can create or load the Archipelago save for your room and slot. A successful menu connection alone is not enough.
 
 ## Source
 `GameMod/` contains the C# plugin; `APWorld/a_place_for_every_potion/` contains the complete Python package and its data. See [building](docs/Build-from-Source.md). The [generated YAML](Templates/A%20Place%20for%20Every%20Potion.yaml) documents the options.
 
 ## Documentation
+
+- [Getting started](docs/Getting-Started.md)
+- [Known issues](docs/Known-Issues.md)
+- [Development roadmap](ROADMAP.md)
 
 - [Technical architecture](docs/Architecture.md)
 - [Troubleshooting](docs/Troubleshooting.md)
