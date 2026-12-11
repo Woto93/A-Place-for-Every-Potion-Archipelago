@@ -1,6 +1,6 @@
 # A Place for Every Potion — Archipelago integration
 
-**1.0 RC1 / Public Beta** — unofficial game integration. Requires a legally obtained copy of the game, Archipelago 0.6.7 or later (minimum declared version), and BepInEx Unity IL2CPP with generated interop assemblies.
+**1.0 RC1 – First Stable Release Candidate** — unofficial game integration. Requires a legally obtained copy of the game, Archipelago 0.6.7 or later (minimum declared version), and BepInEx Unity IL2CPP with generated interop assemblies.
 
 > **BepInEx requirement and compatibility:** This integration uses BepInEx Unity IL2CPP to load the C# game mod. **BepInEx Unity IL2CPP 6.0.0-be.793 (Bleeding Edge Build 793)** was used during development and testing. Newer BepInEx builds have not been tested, and compatibility with them is unknown. We recommend using the tested build for RC1.
 >
@@ -31,7 +31,7 @@ Start with the [Getting Started guide](docs/Getting-Started.md) for the complete
 
 - [Getting started](docs/Getting-Started.md)
 - [Known issues](docs/Known-Issues.md)
-- [Development roadmap](ROADMAP.md)
+- [Development roadmap](docs/ROADMAP.md)
 
 - [Technical architecture](docs/Architecture.md)
 - [Troubleshooting](docs/Troubleshooting.md)
@@ -51,8 +51,8 @@ RC1 passed the reported build, seed, connection, starting skill, F6/F7, sprint, 
 
 | Version | Planned scope |
 | --- | --- |
-| 1.0 RC1 | Current public beta |
-| 1.1 | Optional goal-based potion check reduction and corresponding potion license scaling |
+| 1.0 RC1 | First Stable Release Candidate |
+| 1.1 | Dynamic Check & License Scaling: configurable potion check percentages, optional goal-based reduction and corresponding potion license scaling |
 | 1.2 | Hybrid local/server backup and recovery (tentative) |
 
 The planned 1.1 and 1.2 features are not part of the current RC1 release. The roadmap may change based on testing and community feedback.
