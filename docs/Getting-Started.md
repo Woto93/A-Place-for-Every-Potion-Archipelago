@@ -1,17 +1,17 @@
 # Getting Started — APFEP 1.0 RC1
 
-This guide covers installation, room connection and the required restart for the Public Beta of the unofficial A Place for Every Potion Archipelago integration.
+This guide covers installation, room connection and the required restart for the First Stable Release Candidate of the unofficial A Place for Every Potion Archipelago integration.
 
 ## 1. Requirements and downloads
 
 - A legally obtained copy of A Place for Every Potion.
 - Archipelago 0.6.7 (minimum declared version; future versions are not yet verified).
-- BepInEx Unity IL2CPP (version 7.2 used during development and testing).
+- BepInEx Unity IL2CPP 6.0.0-be.793 (Bleeding Edge Build 793) (tested on Linux / Proton).
 - The .NET 8 SDK for building the plugin locally.
 
 Download `APFEP-1.0-RC1-Windows-Linux.zip` and, if needed separately, `a_place_for_every_potion.apworld` from the [RC1 release](https://github.com/Woto93/A-Place-for-Every-Potion-Archipelago/releases/tag/v1.0.0-rc1). Extract the installation ZIP to a working folder, not the Archipelago Players folder.
 
-> **BepInEx requirement and compatibility:** This integration uses BepInEx Unity IL2CPP to load the C# game mod. BepInEx 7.2 was used during development and testing. Newer BepInEx versions have not been tested, and compatibility with them is unknown. We recommend using the tested version for RC1.
+> **BepInEx requirement and compatibility:** This integration uses BepInEx Unity IL2CPP to load the C# game mod. **BepInEx Unity IL2CPP 6.0.0-be.793 (Bleeding Edge Build 793)** was used during development and testing. From the [official BepInEx downloads](https://builds.bepinex.dev/projects/bepinex_be), select `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip` for Windows or Linux / Proton. Do not download the Unity Mono version. Newer BepInEx versions have not been tested, and compatibility with them is unknown. We recommend using the tested version for RC1.
 
 ## 2. Install the game mod
 
@@ -67,7 +67,7 @@ Launch the modded game and open the Archipelago connection menu. Enter the room'
 | Port | The actual room port, not a fixed default |
 | Slot name | Your exact player slot name from the generated seed |
 | Password (optional) | The room password, if required |
-| Secure WebSocket (wss) | Use the setting appropriate to the room endpoint |
+| Secure WebSocket (wss) | Enable the checkbox for secure WSS endpoints; leave it unchecked for unencrypted WS endpoints |
 
 Select **Connect** and wait for a successful connection. Do not share your password in screenshots or logs.
 
