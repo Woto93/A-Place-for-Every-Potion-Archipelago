@@ -2,7 +2,13 @@
 
 **1.0 RC1 / Public Beta** — unofficial game integration. Requires a legally obtained copy of the game, Archipelago 0.6.7 or later (minimum declared version), and BepInEx Unity IL2CPP with generated interop assemblies.
 
-> **BepInEx requirement and compatibility:** This integration uses BepInEx Unity IL2CPP to load the C# game mod. BepInEx 7.2 was used during development and testing. Newer BepInEx versions have not been tested, and compatibility with them is unknown. We recommend using the tested version for RC1.
+> **BepInEx requirement and compatibility:** This integration uses BepInEx Unity IL2CPP to load the C# game mod. **BepInEx Unity IL2CPP 6.0.0-be.793 (Bleeding Edge Build 793)** was used during development and testing. Newer BepInEx builds have not been tested, and compatibility with them is unknown. We recommend using the tested build for RC1.
+>
+> [Official BepInEx Downloads (Bleeding Edge)](https://builds.bepinex.dev/projects/bepinex_be)
+>
+> Required download for Windows and Linux / Proton: `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip`
+>
+> Do not download the Unity Mono version.
 
 ## Features
 - Multiworld item and location synchronization; skill, shelf, section, potion bundle and beaker unlocks.
