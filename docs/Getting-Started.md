@@ -11,7 +11,7 @@ This guide covers installation, room connection and the required restart for the
 
 Download `APFEP-1.0-RC1-Windows-Linux.zip` and, if needed separately, `a_place_for_every_potion.apworld` from the [RC1 release](https://github.com/Woto93/A-Place-for-Every-Potion-Archipelago/releases/tag/v1.0.0-rc1). Extract the installation ZIP to a working folder, not the Archipelago Players folder.
 
-> **BepInEx requirement and compatibility:** This integration uses BepInEx Unity IL2CPP to load the C# game mod. **BepInEx Unity IL2CPP 6.0.0-be.793 (Bleeding Edge Build 793)** was used during development and testing. From the [official BepInEx downloads](https://builds.bepinex.dev/projects/bepinex_be), select `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip` for Windows or Linux / Proton. Do not download the Unity Mono version. Newer BepInEx versions have not been tested, and compatibility with them is unknown. We recommend using the tested version for RC1.
+> **BepInEx requirement and compatibility:** This integration uses BepInEx Unity IL2CPP to load the C# game mod. **BepInEx Unity IL2CPP 6.0.0-be.793 (Bleeding Edge Build 793)** was used during development and testing. From the [official BepInEx downloads](https://builds.bepinex.dev/projects/bepinex_be), select [BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip](https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip) for Windows or Linux / Proton. Do not download the Unity Mono version. Newer BepInEx versions have not been tested, and compatibility with them is unknown. We recommend using the tested version for RC1.
 
 ## 2. Install the game mod
 
