@@ -6,7 +6,7 @@
 >
 > [Official BepInEx Downloads (Bleeding Edge)](https://builds.bepinex.dev/projects/bepinex_be)
 >
-> Required download for Windows and Linux / Proton: `BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip`
+> Required download for Windows and Linux / Proton: [BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793+dbc82f0.zip](https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip)
 >
 > Do not download the Unity Mono version.
 
