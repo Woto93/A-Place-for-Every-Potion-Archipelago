@@ -1,6 +1,6 @@
 # Known Issues and Limitations
 
-**Applies to:** APFEP 1.0 RC1 — Public Beta
+**Applies to:** APFEP 1.0 RC1 — First Stable Release Candidate
 
 This document distinguishes known limitations, reported issues, and gaps in release testing. Planned improvements are not yet available in RC1.
 
@@ -10,11 +10,11 @@ This document distinguishes known limitations, reported issues, and gaps in rele
 
 RC1 can generate the full set of 4,160 potion locations for an enabled potion check category even when a smaller potion count victory goal is selected. Other enabled check categories can increase the total further.
 
-During Open Beta Test Run #1, a 1,000-potion goal was used. The run was discontinued by the maintainer after concerns from other participants about the disproportionately large number of APFEP checks. This was not a completed multiplayer validation run, nor was a technical softlock established by this outcome.
+During Public Beta Test Run #1, a 1,000-potion goal was used. The run was discontinued by the maintainer after concerns from other participants about the disproportionately large number of APFEP checks. This was not a completed multiplayer validation run, nor was a technical softlock established by this outcome.
 
 **Current recommendation:** Discuss the expected location count with the multiworld organizer before generating a seed. Disabling optional check categories may reduce the total, but RC1 does not provide goal-dependent potion check reduction.
 
-**Planned improvement:** Version 1.1 will introduce optional goal-dependent check reduction and corresponding potion license scaling, subject to implementation and progression testing.
+**Planned improvement:** Version 1.1 will introduce configurable potion check percentages, optional goal-dependent check reduction and corresponding potion license scaling, subject to implementation and progression testing.
 
 ## 2. APWorld manifest compatibility warning
 
@@ -45,7 +45,7 @@ See [Troubleshooting](Troubleshooting.md) and [YAML options](YAML-Options.md).
 | Windows installation | Not yet validated |
 | Universal Tracker | Not retested specifically for RC1 |
 | Save and reconnect | Not retested specifically for RC1 |
-| Open Beta Test Run #1 | Discontinued before completion |
+| Public Beta Test Run #1 | Discontinued before completion |
 
 A missing release-specific test is not evidence that a feature is broken. Please report reproducible failures with the relevant logs.
 
@@ -63,4 +63,4 @@ The repository contains an MIT license. The RC1 installation archive was reporte
 
 Please use the repository's [Issues page](https://github.com/Woto93/A-Place-for-Every-Potion-Archipelago/issues). Include the APFEP version, Archipelago version, operating system, relevant BepInEx version, reproduction steps, expected and actual behavior, and relevant logs or YAML settings. Remove passwords and other private information before posting.
 
-See also the [development roadmap](../ROADMAP.md), [architecture](Architecture.md), and [maintainer guide](Maintainer-Guide.md).
+See also the [development roadmap](ROADMAP.md), [architecture](Architecture.md), and [maintainer guide](Maintainer-Guide.md).
