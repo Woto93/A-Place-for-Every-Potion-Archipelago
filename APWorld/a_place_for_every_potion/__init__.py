@@ -223,6 +223,24 @@ class PotionGoal(Range):
 class PotionMixingChecks(Toggle):
     """Mixing Sanity adds 4,160 location checks and can increase seed generation time."""
 
+class PotionCheckScalingMode(Choice):
+    """Select percentage or fixed count per enabled potion check category."""
+    option_percentage = 0
+    option_fixed = 1
+    default = 0
+
+class PotionCheckPercentage(Range):
+    """Percentage of potion checks, used only in percentage mode."""
+    range_start = 1
+    range_end = 100
+    default = 100
+
+class PotionCheckCount(Range):
+    """Number of potion checks per enabled category, used only in fixed mode."""
+    range_start = 1
+    range_end = 4160
+    default = 500
+
 class PotionLicense(DefaultOnToggle):
     """Limit completed potions by progressive licenses."""
 class StartingPotionLimit(Range):
@@ -502,6 +520,9 @@ class PotionOptions(PerGameCommonOptions):
     shelf_completion_checks: TemplateShelfCompletionChecks
     potion_mixing_checks: TemplatePotionMixingChecks
     potion_shelving_checks: TemplatePotionShelvingChecks
+    potion_check_scaling_mode: PotionCheckScalingMode
+    potion_check_percentage: PotionCheckPercentage
+    potion_check_count: PotionCheckCount
     potion_bundle_size: TemplatePotionBundleSize
     potion_bundle_colors: TemplatePotionBundleColors
     potion_bundle_random_min: TemplatePotionBundleRandomMin
