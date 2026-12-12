@@ -298,6 +298,25 @@ A Place for Every Potion:
     'false': 50
     'true': 0
 
+  # Select exactly one scaling mode per seed, applied per enabled category.
+
+  potion_check_scaling_mode:
+
+    percentage: 50
+
+    fixed: 0
+
+
+  # Used only in percentage mode (1-100).
+
+  potion_check_percentage: 100
+
+
+  # Used only in fixed mode (1-4160).
+
+  potion_check_count: 500
+
+
   potion_shelving_checks:
     # Enable individual shelving count checks. Victory rules may adjust this setting.
     'false': 0
