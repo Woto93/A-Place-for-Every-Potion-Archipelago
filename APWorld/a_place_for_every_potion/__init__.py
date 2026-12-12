@@ -686,7 +686,12 @@ class PotionWorld(World):
         if count == 4160:
             return active
         # Experimental generation: preserve the physical count encoded in each ID.
-        thresholds = set(scaled_thresholds(count))
+        # Reduced checks should be available by the personal victory target
+        # whenever the requested number fits within that target.
+        goal = (o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count"
+                else o.potion_goal.value if o.victory_condition.current_key == "potion_count"
+                else 4160)
+        thresholds = set(scaled_thresholds(count, max(count, goal)))
         return {name: code for name, code in active.items()
                 if (code - (170000000 if name in MIXED else 171000000)) in thresholds}
     def beaker_checks_enabled(self):
