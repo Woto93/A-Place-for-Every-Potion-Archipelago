@@ -657,24 +657,24 @@ class PotionWorld(World):
         code = 120010000+self.options.potion_pack_size.value*5000+start
         return self.pack_names[code]
     location_name_to_id = MIXED_MILESTONES | MILESTONES | SECTION_COMPLETIONS | SHELF_COMPLETIONS | MIXED | SHELVED | D['beakers'] | SKILL_POINTS
+    def progression_horizon(self):
+        from .count_locations import scaled_count
+        o = self.options
+        count = scaled_count(o.potion_check_scaling_mode.current_key, o.potion_check_percentage.value, o.potion_check_count.value)
+        goal = (o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count"
+                else o.potion_goal.value if o.victory_condition.current_key == "potion_count" else 4160)
+        return max(count, goal)
+
     def milestone_locations(self):
         mixed = self.options.victory_condition.current_key == "mixed_potion_count" and not getattr(self, "legacy_milestones", False)
         prefix, base = ("Potions Mixed", 162000000) if mixed else ("Potions Shelved", 161000000)
-        from .count_locations import scaled_count
         o = self.options
-        count = scaled_count(o.potion_check_scaling_mode.current_key, o.potion_check_percentage.value, o.potion_check_count.value)
-        goal = (o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count"
-                else o.potion_goal.value if o.victory_condition.current_key == "potion_count" else 4160)
-        horizon = max(count, goal)
+        horizon = self.progression_horizon()
         thresholds = milestone_thresholds(o.potion_milestone_mode.value, o.potion_milestone_interval.value)
         return {f"{prefix} - {n}": base+n for n in thresholds if n <= horizon}
     def completion_locations(self):
-        from .count_locations import scaled_count
         o = self.options
-        count = scaled_count(o.potion_check_scaling_mode.current_key, o.potion_check_percentage.value, o.potion_check_count.value)
-        goal = (o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count"
-                else o.potion_goal.value if o.victory_condition.current_key == "potion_count" else 4160)
-        horizon = max(count, goal)
+        horizon = self.progression_horizon()
         sections = dict(sorted(SECTION_COMPLETIONS.items(), key=lambda pair: pair[1])[:horizon // 80])
         shelves = dict(sorted(SHELF_COMPLETIONS.items(), key=lambda pair: pair[1])[:horizon // 320])
         return (sections if o.section_completion_checks.value else {}) | (shelves if o.shelf_completion_checks.value else {})
@@ -703,10 +703,7 @@ class PotionWorld(World):
         # Experimental generation: preserve the physical count encoded in each ID.
         # Reduced checks should be available by the personal victory target
         # whenever the requested number fits within that target.
-        goal = (o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count"
-                else o.potion_goal.value if o.victory_condition.current_key == "potion_count"
-                else 4160)
-        thresholds = set(scaled_thresholds(count, max(count, goal)))
+        thresholds = set(scaled_thresholds(count, self.progression_horizon()))
         return {name: code for name, code in active.items()
                 if (code - (170000000 if name in MIXED else 171000000)) in thresholds}
     def beaker_checks_enabled(self):
