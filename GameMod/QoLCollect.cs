@@ -49,6 +49,8 @@ internal static class QoLCollect {
   observed.RemoveAll(b=>Read(b,"Uid") is int old&&old==id);observed.Add(__0);
   log("QOL CARRY EVENT uid="+id+" state="+Read(Read(__0,"CarryState"),"Value"));
  }
+ public static void CarryShelved(object __0,bool __result){if(__result)CarryReleased(__0);}
+ internal static bool InventoryContains(string name,int uid){foreach(var b in Snapshot(LiveInventory(name)))if(Read(b,"Uid") is int id&&id==uid)return true;return false;}
  public static void CarryReleased(object __0){if(Read(__0,"Uid") is int id)observed.RemoveAll(b=>Read(b,"Uid") is int old&&old==id);}
  internal static object Hero=>Read(picker,"_facade");
  static MethodInfo Require(Type t,string name,int n){var m=AccessTools.Method(t,name);if(m==null||m.GetParameters().Length!=n)throw new InvalidOperationException(t.Name+"."+name);return m;}
@@ -78,9 +80,12 @@ internal static class QoLCollect {
   grab=Require(p,"Grab",2);target=Require(s,"TryResolveGrabTarget",3);
   void Patch(MethodInfo m,string hook,bool prefix=false){var hm=new HarmonyMethod(typeof(QoLCollect).GetMethod(hook));if(prefix)h.Patch(m,prefix:hm);else h.Patch(m,postfix:hm);}
   Patch(Require(l,"Report",4),nameof(CaptureLab));Patch(Require(p,"Update",0),nameof(CapturePicker));
-  foreach(var name in new[]{"Grab","GrabIntoApron","StowInApron","TryReturnToHand","ShelveInto"}){
+  foreach(var name in new[]{"Grab","GrabIntoApron","StowInApron","TryReturnToHand"}){
    try{var method=AccessTools.Method(p,name);if(method!=null&&method.ReturnType==typeof(bool)&&method.GetParameters().Length>0)Patch(method,nameof(CarryChanged));}catch(Exception e){log("QOL CARRY HOOK ERROR "+name+" "+e.GetBaseException().Message);}
   }
+  var shelve=Require(p,"ShelveInto",4);
+  if(shelve.ReturnType!=typeof(bool))throw new InvalidOperationException("ShelveInto return type");
+  Patch(shelve,nameof(CarryShelved));
   Patch(Require(p,"ReleaseFromCarry",2),nameof(CarryReleased));
   Patch(Require(l,"OnDestroy",0),nameof(Clear),true);Patch(Require(p,"OnDisable",0),nameof(ClearPicker),true);
  }
