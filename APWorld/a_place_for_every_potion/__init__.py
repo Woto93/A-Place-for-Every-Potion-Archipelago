@@ -757,7 +757,11 @@ class PotionWorld(World):
         count = sum(loc.address is not None and loc.item is None
                     for loc in self.multiworld.get_locations(self.player))
         if len(names)>count:
-            raise ValueError("Too many progression items for available locations")
+            raise ValueError(
+                f"APFEP player {self.player}: {len(names)} required items "
+                f"(including {licenses} potion licenses) exceed {count} available locations. "
+                "Increase potion check scaling, increase license size, or reduce required unlock items."
+            )
         enabled = [n for n in TRAPS if getattr(self.options, "trap_" + n.lower().replace(" ", "_")).value]
         extras = distribute(count, len(names), self.options.trap_percentage.value, enabled, self.random,
                             self.options.mysterious_notes.value, self.options.mysterious_note_percentage.value)
