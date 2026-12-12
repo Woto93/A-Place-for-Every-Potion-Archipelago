@@ -660,7 +660,14 @@ class PotionWorld(World):
     def milestone_locations(self):
         mixed = self.options.victory_condition.current_key == "mixed_potion_count" and not getattr(self, "legacy_milestones", False)
         prefix, base = ("Potions Mixed", 162000000) if mixed else ("Potions Shelved", 161000000)
-        return {f"{prefix} - {n}": base+n for n in milestone_thresholds(self.options.potion_milestone_mode.value, self.options.potion_milestone_interval.value)}
+        from .count_locations import scaled_count
+        o = self.options
+        count = scaled_count(o.potion_check_scaling_mode.current_key, o.potion_check_percentage.value, o.potion_check_count.value)
+        goal = (o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count"
+                else o.potion_goal.value if o.victory_condition.current_key == "potion_count" else 4160)
+        horizon = max(count, goal)
+        thresholds = milestone_thresholds(o.potion_milestone_mode.value, o.potion_milestone_interval.value)
+        return {f"{prefix} - {n}": base+n for n in thresholds if n <= horizon}
     def completion_locations(self):
         return (SECTION_COMPLETIONS if self.options.section_completion_checks.value else {}) | (SHELF_COMPLETIONS if self.options.shelf_completion_checks.value else {})
     def completion_requirements(self, name):
