@@ -663,7 +663,16 @@ class PotionWorld(World):
             return {f"Unlock {FAMILIES[i//4]} Section {i%4+1}" for i in range(start//80,end//80) if not self.section_mask & (1<<i)}
         return {f"Unlock {FAMILIES[start//320]}"} if not self.start_mask & (1<<(start//320)) else set()
     def potion_locations(self):
-        return count_active(self.options.potion_mixing_checks.value, self.options.potion_shelving_checks.value, self.options.victory_condition.current_key)
+        from .count_locations import scaled_count, scaled_thresholds
+        o = self.options
+        active = count_active(o.potion_mixing_checks.value, o.potion_shelving_checks.value, o.victory_condition.current_key)
+        count = scaled_count(o.potion_check_scaling_mode.current_key, o.potion_check_percentage.value, o.potion_check_count.value)
+        if count == 4160:
+            return active
+        # Experimental generation: preserve the physical count encoded in each ID.
+        thresholds = set(scaled_thresholds(count))
+        return {name: code for name, code in active.items()
+                if (code - (170000000 if name in MIXED else 171000000)) in thresholds}
     def beaker_checks_enabled(self):
         return bool(self.options.beaker_checks.value and self.options.beaker_start_mode.value != 3)
     def skill_checks(self):
