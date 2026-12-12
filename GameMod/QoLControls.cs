@@ -37,6 +37,7 @@ public class QoLView:MonoBehaviour {
  public void Update(){
   try {
    if(!QoLControls.ShelveReady&&!QoLControls.CollectReady)return;
+   if(QoLControls.ShelveReady)QoLShelve.Audit();
    if(!QoLKeys.Focused()||Cursor.lockState!=CursorLockMode.Locked||Cursor.visible||Time.timeScale<=0){armed=false;return;}
    int s=QoLKeys.Code(QoLControls.ShelveKey.Value), c=QoLKeys.Code(QoLControls.CollectKey.Value);
    if(s==0||c==0||s==c){if(!reported){reported=true;QoLControls.Log("QOL INPUT INVALID OR DUPLICATE KEY");}return;}
@@ -53,7 +54,7 @@ public class QoLView:MonoBehaviour {
   if(Cursor.lockState!=CursorLockMode.Locked||Cursor.visible)return;
   string text="";bool de=NativeMenu.Language?.Value=="de";
   if(QoLControls.CollectReady&&ProgressiveQoL.CollectLevel>0)text="Auto Collect ["+QoLControls.CollectKey.Value+"]: "+Status(QoLCollect.Remaining,Traps.CollectBlocked,de);
-  if(QoLControls.ShelveReady&&ProgressiveQoL.ShelveLevel>=2)text+=(text.Length>0?"\n":"")+"Auto Shelve ["+QoLControls.ShelveKey.Value+"]: "+Status(QoLShelve.Remaining,Traps.ShelveBlocked,de);
+  if(QoLControls.ShelveReady&&ProgressiveQoL.ShelveLevel>=2)text+=(text.Length>0?"\n":"")+"Auto Shelve ["+QoLControls.ShelveKey.Value+"]: "+Status(QoLShelve.Remaining,Traps.ShelveBlocked||QoLShelve.Blocked,de);
   if(text.Length>0)GUI.Box(new Rect(12,Math.Max(80,Screen.height-180),Math.Min(360,Screen.width-24),text.Contains("\n")?52:32),text);
  }
  static string Status(float remaining,bool blocked,bool de)=>blocked?(de?"Gesperrt":"Locked"):remaining>0?Math.Ceiling(remaining)+"s":de?"Bereit":"Ready";
