@@ -16,7 +16,10 @@ def owner_only(world, name):
         if count == 4160:
             return shelved_local(threshold, options.potion_shelved_local_percentage.value)
         from bisect import bisect_left
-        thresholds = scaled_thresholds(count)
+        mode = options.victory_condition.current_key
+        goal = (options.mixed_potion_goal.value if mode == "mixed_potion_count"
+                else options.potion_goal.value if mode == "potion_count" else 4160)
+        thresholds = scaled_thresholds(count, max(count, goal))
         index = bisect_left(thresholds, threshold)
         return (index < len(thresholds) and thresholds[index] == threshold
                 and shelved_local(index + 1, options.potion_shelved_local_percentage.value))
