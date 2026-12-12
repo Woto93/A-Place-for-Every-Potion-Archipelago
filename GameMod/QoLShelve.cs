@@ -13,6 +13,8 @@ internal static class QoLShelve {
  static PropertyInfo count, item;
  static bool busy, desynced;
  static MethodInfo slotOf;
+ static readonly Dictionary<int,(object bottle,float started)> pending=new();
+ internal static bool Blocked=>desynced||pending.Count>0;
  internal static void Install(Harmony h, Action<string> writer) {
   log=writer;
   var a=Assembly.Load("CodeBase");
@@ -29,11 +31,29 @@ internal static class QoLShelve {
   h.Patch(AccessTools.Method(p,"OnDestroy"),prefix:new HarmonyMethod(typeof(QoLShelve).GetMethod(nameof(ClearLab))));
  }
  public static void CaptureLab(object __instance){pop=__instance;log("QOL SHELVE LAB CAPTURED");}
- public static void ClearLab(){pop=null;until=0;desynced=false;}
+ public static void ClearLab(){pop=null;until=0;desynced=false;pending.Clear();}
  static object Read(object o,string name)=>o?.GetType().GetProperty(name)?.GetValue(o);
  internal static float Remaining=>Math.Max(0,until-Time.realtimeSinceStartup);
+ internal static void Audit(){
+  if(pending.Count==0||Time.timeScale<=0)return;
+  foreach(var uid in new List<int>(pending.Keys)){
+   var entry=pending[uid];
+   try{
+    float age=Time.time-entry.started;
+    if(age<0.5f)continue;
+    var carry=QoLCollect.Read(QoLCollect.Read(entry.bottle,"CarryState"),"Value")?.ToString();
+    if(carry=="FlyingToSlot"&&age<15f)continue;
+    bool hand=QoLCollect.InventoryContains("HeldPotions",uid), apron=QoLCollect.InventoryContains("ApronPotions",uid);
+    if((hand||apron||carry=="FlyingToSlot")&&age<15f)continue;
+    log("QOL SHELVE AUDIT uid="+uid+" hand="+hand+" apron="+apron+" carry="+carry+" age="+age);
+    pending.Remove(uid);
+    if(hand||apron||carry=="FlyingToSlot"){desynced=true;log("QOL SHELVE INVENTORY DESYNC uid="+uid+" after transport");}
+   }catch(Exception e){pending.Remove(uid);desynced=true;log("QOL SHELVE AUDIT ERROR "+e.GetBaseException().Message);}
+  }
+ }
  internal static int Activate(){
   if(desynced){log("QOL SHELVE BLOCKED until lab reload");return 0;}
+  if(pending.Count>0){log("QOL SHELVE SKIP pending transport");return 0;}
   if(busy||ProgressiveQoL.ShelveLevel<2||Remaining>0||Traps.ShelveBlocked){log("QOL SHELVE SKIP busy/level/cooldown/trap");return 0;}
   object hero=null, picker=null;
   if(pop==null){log("QOL SHELVE SKIP lab missing");return 0;}
@@ -69,7 +89,7 @@ internal static class QoLShelve {
      if(!(slot is Component c)||c==null||!c.gameObject.activeInHierarchy||QoLCollect.Flag(slot,"IsOccupied",true))continue;
      
      // CollectFreeHomes supplies native matching free slots; ShelveInto performs native validation.
-     bool ok=shelve.Invoke(picker,new object[]{bottle,slot,fromApron,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;bool handAfter=QoLCollect.InventoryContains("HeldPotions",uid), apronAfter=QoLCollect.InventoryContains("ApronPotions",uid);log("QOL SHELVE AFTER uid="+uid+" hand="+handAfter+" apron="+apronAfter+" carry="+QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value"));if(handAfter||apronAfter){desynced=true;log("QOL SHELVE INVENTORY DESYNC uid="+uid+"; stopping batch");return moved;}break;}
+     bool ok=shelve.Invoke(picker,new object[]{bottle,slot,fromApron,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;pending[uid]=(bottle,Time.time);log("QOL SHELVE PENDING uid="+uid);break;}
     }
    }
   }catch(Exception e){if(moved>0)desynced=true;log("QOL SHELVE ERROR "+e.GetBaseException().Message);}
