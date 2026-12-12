@@ -72,7 +72,7 @@ def prepare_shared(world):
         if o.potion_license_mode.value:
             lo,hi=o.potion_license_min_size.value,o.potion_license_max_size.value
             if not 2<=lo<=hi<=10: raise ValueError('APFEP: invalid dynamic license bounds')
-        specs[p]=(o.starting_potion_limit.value,lo,hi)
+        specs[p]=(o.starting_potion_limit.value,lo,hi,w.license_target())
     capacities={}
     # Union of eligible locations, grouped by owner. Eligibility differs only by recipient ownership.
     for p in specs:
