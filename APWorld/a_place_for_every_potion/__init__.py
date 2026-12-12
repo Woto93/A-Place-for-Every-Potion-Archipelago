@@ -764,7 +764,7 @@ class PotionWorld(World):
             loc = Location(self.player, name, code, region)
             if owner_only(self, name):
                 loc.item_rule = lambda item, owner=self.player: item.player == owner
-            if name in SECTION_COMPLETIONS or name in SHELF_COMPLETIONS:
+            if not getattr(self.multiworld, 'generation_is_fake', False) and self.game not in (getattr(self.multiworld, 're_gen_passthrough', {}) or {}) and (name in SECTION_COMPLETIONS or name in SHELF_COMPLETIONS):
                 previous_rule = loc.item_rule
                 loc.item_rule = lambda item, rule=previous_rule: rule(item) and not (item.game == self.game and item.name == 'Progressive Potion License')
             region.locations.append(loc)
