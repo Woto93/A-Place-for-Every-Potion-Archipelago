@@ -631,6 +631,7 @@ class PotionWorld(World):
             self.options.non_local_items.value.add('Progressive Potion License')
     def progression_certificate(self):
         if not hasattr(self, "_progression_certificate"):
+            self.pack_names = {code:name for name,code in self.pack_items.items()}
             from .strict_access import build
             self._progression_certificate = build(
                 json.loads(pkgutil.get_data(__name__, 'essence_catalog.json')),
@@ -638,20 +639,39 @@ class PotionWorld(World):
         return self._progression_certificate
 
     def license_target(self):
-        # Preserve enough capacity for every generated count check and victory.
-        # Completion checks require full capacity under the conservative witness.
-        o = self.options
-        if o.victory_condition.current_key == "full_lab" or self.completion_locations():
+        horizon = self.progression_horizon()
+        if horizon == 4160:
             return 4160
-        target = o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count" else o.potion_goal.value
-        for name, code in self.potion_locations().items():
-            target = max(target, code - (170000000 if name in MIXED else 171000000))
-        for code in self.milestone_locations().values():
-            target = max(target, code % 1000000)
-        # Skill XP requirements may need the entire lab; retain legacy capacity.
-        if self.skill_checks():
-            return 4160
-        return target
+        if hasattr(self, "_license_target"):
+            return self._license_target
+        from .license_preview import LicensedWitness
+        from .strict_logic import guaranteed_xp, skill_points
+        cert = self.progression_certificate()
+        goal_indices = {self.potion_index(name) for name, code in D['potions'].items()
+                        if code + (20000000 if self.options.victory_condition.value == 4 else 0) in self.witness_goal_ids}
+        witness = LicensedWitness(cert.finished, cert.initial, goal_indices,
+                                  lambda m,d,s: skill_points(guaranteed_xp(mixed=m,shelved=d,sections=s)))
+        target = horizon
+        for name in self.completion_locations():
+            start, size = ((SECTION_COMPLETIONS[name]-160000001)*80, 80) if name in SECTION_COMPLETIONS else ((SHELF_COMPLETIONS[name]-160000101)*320, 320)
+            rank, _ = witness.section_requirements(start, size)
+            target = max(target, rank)
+        mask = sum(witness.bits.values())
+        needed_points = len(self.skill_point_locations())
+        def sufficient(cap):
+            count, points, goals, _ = witness.evaluate(mask, cap)
+            return count >= horizon and points >= needed_points and goals >= self.witness_goal_target
+        if target > 4160 or not sufficient(4160):
+            raise ValueError("APFEP: reduced progression requirements exceed the available witness")
+        lo, hi = target, 4160
+        while lo < hi:
+            mid = (lo + hi) // 2
+            if sufficient(mid):
+                hi = mid
+            else:
+                lo = mid + 1
+        self._license_target = lo
+        return lo
 
     def license_count(self):
         from .license_preview import required
