@@ -601,10 +601,6 @@ class PotionWorld(World):
         if not fake and self.options.potion_license.value and self.options.potion_license_mode.value:
             from .license_retry import retry_minimum
             self.options.potion_license_min_size.value = retry_minimum(self.options.potion_license_min_size.value, self.options.potion_license_max_size.value)
-        if self.license_count() and self.options.potion_license_remote_only.value and self.multiworld.players>1:
-            if 'Progressive Potion License' in self.options.local_items.value:
-                raise ValueError('Potion licenses cannot be both local and remote-only')
-            self.options.non_local_items.value.add('Progressive Potion License')
         from .victory import goal_spec
         self.witness_goal_ids, self.witness_goal_target = goal_spec(D['potions'], self.options.victory_condition.current_key, self.options.potion_goal.value, self.options.mixed_potion_goal.value)
         self.goal_ids, self.goal_target = count_goal(self.options.victory_condition.current_key, self.options.potion_goal.value, self.options.mixed_potion_goal.value)
@@ -629,6 +625,18 @@ class PotionWorld(World):
         self.pack_size = SIZES[self.options.potion_pack_size.value]
         self.pack_start = order[0]*320
         self.pack_items = {name: code for name,code in PACKS.items() if (code-120010000)//5000 == self.options.potion_pack_size.value}
+        if self.license_count() and self.options.potion_license_remote_only.value and self.multiworld.players>1:
+            if 'Progressive Potion License' in self.options.local_items.value:
+                raise ValueError('Potion licenses cannot be both local and remote-only')
+            self.options.non_local_items.value.add('Progressive Potion License')
+    def progression_certificate(self):
+        if not hasattr(self, "_progression_certificate"):
+            from .strict_access import build
+            self._progression_certificate = build(
+                json.loads(pkgutil.get_data(__name__, 'essence_catalog.json')),
+                self.strict_requirements, self.beaker_map, FAMILIES)
+        return self._progression_certificate
+
     def license_target(self):
         # Preserve enough capacity for every generated count check and victory.
         # Completion checks require full capacity under the conservative witness.
@@ -713,13 +721,8 @@ class PotionWorld(World):
     def skill_point_locations(self):
         if not self.skill_checks():
             return {}
-        from .count_locations import scaled_count
         from .strict_logic import guaranteed_xp, skill_points
-        o = self.options
-        count = scaled_count(o.potion_check_scaling_mode.current_key, o.potion_check_percentage.value, o.potion_check_count.value)
-        goal = (o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count"
-                else o.potion_goal.value if o.victory_condition.current_key == "potion_count" else 4160)
-        horizon = max(count, goal)
+        horizon = self.progression_horizon()
         if horizon == 4160:
             return SKILL_POINTS
         # Conservative lower bound: witness guarantees shelving XP even
@@ -853,7 +856,7 @@ class PotionWorld(World):
     def set_rules(self):
         from .strict_access import build
         from .strict_logic import skill_points, guaranteed_xp
-        cert=build(json.loads(pkgutil.get_data(__name__, 'essence_catalog.json')),self.strict_requirements,self.beaker_map,FAMILIES)
+        cert=self.progression_certificate()
         print(f"APFEP STRICT WITNESS: {len(cert.finished)} finished, {len(cert.reachable(set()))} initially reachable, {len(cert.moves)} transfers; native assumptions unverified")
         def has(state,req):return all(state.has(item,self.player) for item in req)
         # Native Slot fallback reports Mixed on correct shelving, including initially
