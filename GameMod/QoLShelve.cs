@@ -41,14 +41,24 @@ internal static class QoLShelve {
   try{
    picker=QoLCollect.Picker;hero=QoLCollect.Hero;if(hero==null||picker==null){log("QOL SHELVE SKIP hero missing");return 0;}
    if(!(Read(pop,"IsPopulated") is bool ready&&ready)||!(Read(hero,"IsSetup") is bool setup&&setup)){log("QOL SHELVE SKIP populated="+Read(pop,"IsPopulated")+" setup="+Read(hero,"IsSetup"));return 0;}
-   var snapshot=QoLCollect.HandSnapshot();log("QOL SHELVE HAND count="+snapshot.Count);
+   var snapshot=QoLCollect.HandSnapshot();
+   snapshot.AddRange(QoLCollect.Snapshot(QoLCollect.LiveInventory("ApronPotions")));
+   var seen=new HashSet<int>();
+   log("QOL SHELVE CANDIDATES count="+snapshot.Count);
    foreach(var bottle in snapshot){
     if(Traps.ShelveBlocked)break;
     if(QoLCollect.FinishedColor(bottle)==null){log("QOL SHELVE SKIP bottle not eligible uid="+Read(bottle,"Uid"));continue;}
-    if(!(Read(bottle,"Uid") is int uid)||!ColorUnlock.CompletionAllowed(uid))continue;
+    if(!(Read(bottle,"Uid") is int uid)||!ColorUnlock.CompletionAllowed(uid)||!seen.Add(uid))continue;
     bool inHand=QoLCollect.InventoryContains("HeldPotions",uid), inApron=QoLCollect.InventoryContains("ApronPotions",uid);
     log("QOL SHELVE BEFORE uid="+uid+" hand="+inHand+" apron="+inApron+" carry="+QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value"));
-    if(!inHand||inApron)continue;
+    var carry=QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value")?.ToString();
+    // InHand is directly observed; list membership can disagree in the IL2CPP adapter.
+    bool fromApron;
+    if(string.Equals(carry,"InHand",StringComparison.OrdinalIgnoreCase))fromApron=false;
+    else if(inApron&&!inHand)fromApron=true;
+    else if(inHand&&!inApron)fromApron=false;
+    else continue;
+    log("QOL SHELVE SOURCE uid="+uid+" fromApron="+fromApron);
     var lookup=new object[]{bottle,null};
     if(!(slotOf.Invoke(pop,lookup) is bool alreadyShelved)||alreadyShelved||lookup[1]!=null){log("QOL SHELVE SKIP existing or unknown slot uid="+uid);continue;}
     var slots=Activator.CreateInstance(homes.GetParameters()[1].ParameterType);
@@ -59,7 +69,7 @@ internal static class QoLShelve {
      if(!(slot is Component c)||c==null||!c.gameObject.activeInHierarchy||QoLCollect.Flag(slot,"IsOccupied",true))continue;
      
      // CollectFreeHomes supplies native matching free slots; ShelveInto performs native validation.
-     bool ok=shelve.Invoke(picker,new object[]{bottle,slot,false,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;bool handAfter=QoLCollect.InventoryContains("HeldPotions",uid), apronAfter=QoLCollect.InventoryContains("ApronPotions",uid);log("QOL SHELVE AFTER uid="+uid+" hand="+handAfter+" apron="+apronAfter+" carry="+QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value"));if(handAfter||apronAfter){desynced=true;log("QOL SHELVE INVENTORY DESYNC uid="+uid+"; stopping batch");return moved;}break;}
+     bool ok=shelve.Invoke(picker,new object[]{bottle,slot,fromApron,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;bool handAfter=QoLCollect.InventoryContains("HeldPotions",uid), apronAfter=QoLCollect.InventoryContains("ApronPotions",uid);log("QOL SHELVE AFTER uid="+uid+" hand="+handAfter+" apron="+apronAfter+" carry="+QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value"));if(handAfter||apronAfter){desynced=true;log("QOL SHELVE INVENTORY DESYNC uid="+uid+"; stopping batch");return moved;}break;}
     }
    }
   }catch(Exception e){if(moved>0)desynced=true;log("QOL SHELVE ERROR "+e.GetBaseException().Message);}
