@@ -24,12 +24,17 @@ internal static class QoLShelve {
   if(slotOf==null||slotOf.GetParameters().Length!=2)throw new InvalidOperationException("QoL slot lookup unavailable");
   held=AccessTools.Method(p,"HeldPotions"); homes=AccessTools.Method(p,"CollectFreeHomes"); shelve=AccessTools.Method(f,"ShelveInto");
   if(held==null||homes==null||shelve==null||homes.GetParameters().Length!=2||shelve.GetParameters().Length!=4)throw new InvalidOperationException("QoL native signatures unavailable");
+  var release=AccessTools.Method(f,"ReleaseFromCarry",new[]{shelve.GetParameters()[0].ParameterType,typeof(bool)});
+  if(release!=null)h.Patch(release,prefix:new HarmonyMethod(typeof(QoLShelve).GetMethod(nameof(TraceRelease))));
+  else log("QOL SHELVE RELEASE TRACE unavailable");
+  log("QOL SHELVE SIGNATURE "+string.Join(",",Array.ConvertAll(shelve.GetParameters(),pinfo=>pinfo.Name)));
   var list=homes.GetParameters()[1].ParameterType;
   count=list.GetProperty("Count"); item=list.GetProperty("Item");
   if(count==null||item==null)throw new InvalidOperationException("QoL native list access unavailable");
   h.Patch(AccessTools.Method(p,"Report",new[]{typeof(int),typeof(int),typeof(int),typeof(int)}),postfix:new HarmonyMethod(typeof(QoLShelve).GetMethod(nameof(CaptureLab))));
   h.Patch(AccessTools.Method(p,"OnDestroy"),prefix:new HarmonyMethod(typeof(QoLShelve).GetMethod(nameof(ClearLab))));
  }
+ public static void TraceRelease(object __0,bool __1){try{if(busy||pending.Count>0)log("QOL SHELVE NATIVE RELEASE uid="+Read(__0,"Uid")+" fromApron="+__1);}catch(Exception e){log("QOL SHELVE RELEASE TRACE ERROR "+e.GetBaseException().Message);}}
  public static void CaptureLab(object __instance){pop=__instance;log("QOL SHELVE LAB CAPTURED");}
  public static void ClearLab(){pop=null;until=0;desynced=false;pending.Clear();}
  static object Read(object o,string name)=>o?.GetType().GetProperty(name)?.GetValue(o);
@@ -72,12 +77,10 @@ internal static class QoLShelve {
     bool inHand=QoLCollect.InventoryContains("HeldPotions",uid), inApron=QoLCollect.InventoryContains("ApronPotions",uid);
     log("QOL SHELVE BEFORE uid="+uid+" hand="+inHand+" apron="+inApron+" carry="+QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value"));
     var carry=QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value")?.ToString();
-    // InHand is directly observed; list membership can disagree in the IL2CPP adapter.
-    bool fromApron;
-    if(string.Equals(carry,"InHand",StringComparison.OrdinalIgnoreCase))fromApron=false;
-    else if(inApron&&!inHand)fromApron=true;
-    else if(inHand&&!inApron)fromApron=false;
-    else continue;
+    // R4: prefer exclusive inventory membership over the shared InHand state.
+    if(inHand==inApron){log("QOL SHELVE SKIP ambiguous source uid="+uid);continue;}
+    if(carry=="FlyingToSlot"||carry=="Settling"){log("QOL SHELVE SKIP transport uid="+uid);continue;}
+    bool fromApron=inApron;
     log("QOL SHELVE SOURCE uid="+uid+" fromApron="+fromApron);
     var lookup=new object[]{bottle,null};
     if(!(slotOf.Invoke(pop,lookup) is bool alreadyShelved)||alreadyShelved||lookup[1]!=null){log("QOL SHELVE SKIP existing or unknown slot uid="+uid);continue;}
