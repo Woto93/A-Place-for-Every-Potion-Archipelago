@@ -2,10 +2,13 @@
 from .local_checks import owner_only
 
 def eligible_remote_locations(world, locations):
+    license_item = world.create_item('Progressive Potion License')
     for loc in locations:
         if loc.player == world.player or loc.address is None or loc.item is not None or getattr(loc, 'locked', False):
             continue
         target = world.multiworld.worlds[loc.player]
+        if not loc.item_rule(license_item):
+            continue
         if owner_only(target, loc.name):
             continue
         excluded = getattr(getattr(target.options, 'exclude_locations', None), 'value', ())
