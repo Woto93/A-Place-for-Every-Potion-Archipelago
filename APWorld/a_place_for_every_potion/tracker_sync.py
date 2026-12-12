@@ -17,6 +17,9 @@ def restore(world,payload):
         options.setdefault('hide_finished_potions',0)
     for key in ('progressive_auto_shelve','progressive_auto_collect','progressive_sprint'):
         if key in world.options_dataclass.__annotations__: options.setdefault(key,0)
+    for key, default in (('potion_check_scaling_mode', 0), ('potion_check_percentage', 100), ('potion_check_count', 500)):
+        if key in world.options_dataclass.__annotations__:
+            options.setdefault(key, default)
     if set(options)!=set(world.options_dataclass.__annotations__): raise ValueError('APFEP tracker option mismatch')
     if len(layout['beaker_map'])!=544: raise ValueError('APFEP invalid beaker map')
     if layout['combined'] and len(layout['bundle_map'])!=4160: raise ValueError('APFEP invalid potion map')
