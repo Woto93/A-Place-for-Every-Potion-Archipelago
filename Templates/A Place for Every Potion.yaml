@@ -294,28 +294,35 @@ A Place for Every Potion:
   potion_mixing_checks:
     # Awards a location check when an individual potion is finished. This is separate from placing
     # the finished potion on its correct shelf. Mixed Potion Count requires mixing sanity.
-    # Mixing Sanity adds 4,160 location checks and can increase seed generation time.
+    # Mixing Sanity adds up to 4,160 location checks, depending on the scaling options below.
     'false': 50
     'true': 0
 
-  # Select exactly one scaling mode per seed, applied per enabled category.
-
   potion_check_scaling_mode:
-
+    # Select one mode per seed. The selected count applies separately to each enabled
+    # mixing and shelving category, not to their combined total.
+    # percentage: scale from the full 4,160 count checks per category.
+    # fixed: use the exact number specified in potion_check_count.
+    # The inactive setting is ignored. Default: percentage (100%).
     percentage: 50
-
     fixed: 0
 
+  potion_check_percentage:
+    # Used only in percentage mode. Range: 1-100. Default: 100.
+    # Example: 25 gives 1,040 checks per enabled category.
+    # Counts are rounded to the nearest integer, with halves rounded up.
+    100: 50
 
-  # Used only in percentage mode (1-100).
-
-  potion_check_percentage: 100
-
-
-  # Used only in fixed mode (1-4160).
-
-  potion_check_count: 500
-
+  potion_check_count:
+    # Used only in fixed mode. Range: 1-4160. Default: 500.
+    # Example: 500 with mixing and shelving enabled gives 1,000 count checks.
+    # Other enabled check categories are additional.
+    # Checks are spread over the greater of the selected count and victory goal.
+    # The physical lab and original location IDs remain unchanged.
+    # Milestones, completion checks and skill point checks use the progression horizon.
+    # License capacity may exceed that horizon when the progression witness requires it.
+    # Very small settings may be rejected if mandatory items cannot fit.
+    500: 50
 
   potion_shelving_checks:
     # Enable individual shelving count checks. Victory rules may adjust this setting.
