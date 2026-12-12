@@ -1,7 +1,9 @@
 """License arithmetic and conservative generation witness."""
-def required(start, size):
-    if not 1<=start<=4160 or not 1<=size<=4160: raise ValueError('Invalid license settings')
-    return (4160-start+size-1)//size
+def required(start, size, target=4160):
+    """Number of licenses needed to reach a physical potion target."""
+    if not 1<=start<=4160 or not 1<=size<=4160 or not 1<=target<=4160:
+        raise ValueError('Invalid license settings')
+    return max(0, (target-start+size-1)//size)
 
 def limit(start,size,received):
     required(start,size)
@@ -74,11 +76,11 @@ class LicensedWitness:
         return rank<=cap and all(state.has(n,player) for n in names)
 
 
-def choose_size(start, minimum, maximum, budget):
+def choose_size(start, minimum, maximum, budget, target=4160):
     if not 2 <= minimum <= maximum <= 5:
         raise ValueError('APFEP: dynamic license bounds must be ordered within 2..5')
     for size in range(minimum, maximum+1):
-        if required(start,size)<=budget:
+        if required(start,size,target)<=budget:
             return size
     raise ValueError(f'APFEP: no dynamic license size fits budget {budget} (maximum {maximum})')
 
