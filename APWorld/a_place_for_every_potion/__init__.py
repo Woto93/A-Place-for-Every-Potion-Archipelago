@@ -590,6 +590,10 @@ class PotionWorld(World):
             self.pack_items = {name: code for name,code in PACKS.items() if (code-120010000)//5000 == self.options.potion_pack_size.value}
             return
         # Normalize new seeds only; tracker reconstruction preserves original locations.
+        if self.multiworld.players == 1:
+            self.options.potion_license.value = 0
+            self.options.local_items.value.discard('Progressive Potion License')
+            self.options.non_local_items.value.discard('Progressive Potion License')
         keys = ("potion_mixing_checks", "potion_shelving_checks", "section_completion_checks", "shelf_completion_checks")
         values = [getattr(self.options, k).value for k in keys]
         for k, old, new in zip(keys, values, normalize_sanity(self.options.victory_condition.current_key, *values)):
@@ -760,6 +764,9 @@ class PotionWorld(World):
             loc = Location(self.player, name, code, region)
             if owner_only(self, name):
                 loc.item_rule = lambda item, owner=self.player: item.player == owner
+            if name in SECTION_COMPLETIONS or name in SHELF_COMPLETIONS:
+                previous_rule = loc.item_rule
+                loc.item_rule = lambda item, rule=previous_rule: rule(item) and not (item.game == self.game and item.name == 'Progressive Potion License')
             region.locations.append(loc)
         self.multiworld.regions.append(region)
     def create_item(self, name):
@@ -812,7 +819,7 @@ class PotionWorld(World):
             from .license_preview import choose_size
             remote = self.options.potion_license_remote_only.value and self.multiworld.players > 1
             from .license_budget import eligible_remote_locations
-            slots = sum(1 for _ in eligible_remote_locations(self, self.multiworld.get_locations())) if remote else sum(loc.address is not None and loc.item is None for loc in self.multiworld.get_locations())
+            slots = sum(1 for _ in eligible_remote_locations(self, self.multiworld.get_locations())) if remote else sum(1 for loc in self.multiworld.get_locations() if loc.address is not None and loc.item is None and loc.item_rule(self.create_item('Progressive Potion License')))
             own = sum(loc.address is not None and loc.item is None for loc in self.multiworld.get_locations(self.player)) - len(names) - self.beaker_count
             self.options.potion_license_size.value = choose_size(self.options.starting_potion_limit.value, (self.options.potion_license_size.value if remote else self.options.potion_license_min_size.value), self.options.potion_license_max_size.value, min(slots, own), self.license_target())
             print(f'APFEP DYNAMIC LICENSE player={self.player} size={self.options.potion_license_size.value} max={self.options.potion_license_max_size.value} budget={min(slots, own)}', flush=True)
