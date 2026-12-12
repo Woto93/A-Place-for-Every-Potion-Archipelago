@@ -42,6 +42,9 @@ internal static class QoLShelve {
     if(Traps.ShelveBlocked)break;
     if(QoLCollect.FinishedColor(bottle)==null){log("QOL SHELVE SKIP bottle not eligible uid="+Read(bottle,"Uid"));continue;}
     if(!(Read(bottle,"Uid") is int uid)||!ColorUnlock.CompletionAllowed(uid))continue;
+    bool inHand=QoLCollect.InventoryContains("HeldPotions",uid), inApron=QoLCollect.InventoryContains("ApronPotions",uid);
+    log("QOL SHELVE BEFORE uid="+uid+" hand="+inHand+" apron="+inApron+" carry="+QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value"));
+    if(!inHand||inApron)continue;
     var slots=Activator.CreateInstance(homes.GetParameters()[1].ParameterType);
     homes.Invoke(pop,new[]{bottle,slots});
     log("QOL SHELVE HOMES uid="+uid+" count="+count.GetValue(slots));
@@ -50,7 +53,7 @@ internal static class QoLShelve {
      if(!(slot is Component c)||c==null||!c.gameObject.activeInHierarchy||QoLCollect.Flag(slot,"IsOccupied",true))continue;
      
      // CollectFreeHomes supplies native matching free slots; ShelveInto performs native validation.
-     bool ok=shelve.Invoke(picker,new object[]{bottle,slot,false,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;break;}
+     bool ok=shelve.Invoke(picker,new object[]{bottle,slot,false,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;bool handAfter=QoLCollect.InventoryContains("HeldPotions",uid), apronAfter=QoLCollect.InventoryContains("ApronPotions",uid);log("QOL SHELVE AFTER uid="+uid+" hand="+handAfter+" apron="+apronAfter+" carry="+QoLCollect.Read(QoLCollect.Read(bottle,"CarryState"),"Value"));if(handAfter||apronAfter){log("QOL SHELVE INVENTORY DESYNC uid="+uid+"; stopping batch");return moved;}break;}
     }
    }
   }catch(Exception e){log("QOL SHELVE ERROR "+e.GetBaseException().Message);}
