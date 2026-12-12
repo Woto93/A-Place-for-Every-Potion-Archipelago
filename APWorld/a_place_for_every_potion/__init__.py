@@ -629,9 +629,25 @@ class PotionWorld(World):
         self.pack_size = SIZES[self.options.potion_pack_size.value]
         self.pack_start = order[0]*320
         self.pack_items = {name: code for name,code in PACKS.items() if (code-120010000)//5000 == self.options.potion_pack_size.value}
+    def license_target(self):
+        # Preserve enough capacity for every generated count check and victory.
+        # Completion checks require full capacity under the conservative witness.
+        o = self.options
+        if o.victory_condition.current_key == "full_lab" or self.completion_locations():
+            return 4160
+        target = o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count" else o.potion_goal.value
+        for name, code in self.potion_locations().items():
+            target = max(target, code - (170000000 if name in MIXED else 171000000))
+        for code in self.milestone_locations().values():
+            target = max(target, code % 1000000)
+        # Skill XP requirements may need the entire lab; retain legacy capacity.
+        if self.skill_checks():
+            return 4160
+        return target
+
     def license_count(self):
         from .license_preview import required
-        return required(self.options.starting_potion_limit.value,self.options.potion_license_size.value) if self.options.potion_license.value else 0
+        return required(self.options.starting_potion_limit.value,self.options.potion_license_size.value,self.license_target()) if self.options.potion_license.value else 0
     def license_limit(self,state):
         from .license_preview import limit
         if not self.options.potion_license.value:return 4160
@@ -741,7 +757,7 @@ class PotionWorld(World):
             from .license_budget import eligible_remote_locations
             slots = sum(1 for _ in eligible_remote_locations(self, self.multiworld.get_locations())) if remote else sum(loc.address is not None and loc.item is None for loc in self.multiworld.get_locations())
             own = sum(loc.address is not None and loc.item is None for loc in self.multiworld.get_locations(self.player)) - len(names) - self.beaker_count
-            self.options.potion_license_size.value = choose_size(self.options.starting_potion_limit.value, (self.options.potion_license_size.value if remote else self.options.potion_license_min_size.value), self.options.potion_license_max_size.value, min(slots, own))
+            self.options.potion_license_size.value = choose_size(self.options.starting_potion_limit.value, (self.options.potion_license_size.value if remote else self.options.potion_license_min_size.value), self.options.potion_license_max_size.value, min(slots, own), self.license_target())
             print(f'APFEP DYNAMIC LICENSE player={self.player} size={self.options.potion_license_size.value} max={self.options.potion_license_max_size.value} budget={min(slots, own)}', flush=True)
         licenses=self.license_count()
         if licenses and self.options.potion_license_remote_only.value and self.multiworld.players>1:
