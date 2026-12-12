@@ -713,12 +713,29 @@ class PotionWorld(World):
         return bool(self.options.beaker_checks.value and self.options.beaker_start_mode.value != 3)
     def skill_checks(self):
         return self.options.start_mode.value != 1 and bool(self.options.skill_purchase_lock.value)
+    def skill_point_locations(self):
+        if not self.skill_checks():
+            return {}
+        from .count_locations import scaled_count
+        from .strict_logic import guaranteed_xp, skill_points
+        o = self.options
+        count = scaled_count(o.potion_check_scaling_mode.current_key, o.potion_check_percentage.value, o.potion_check_count.value)
+        goal = (o.mixed_potion_goal.value if o.victory_condition.current_key == "mixed_potion_count"
+                else o.potion_goal.value if o.victory_condition.current_key == "potion_count" else 4160)
+        horizon = max(count, goal)
+        if horizon == 4160:
+            return SKILL_POINTS
+        # Conservative lower bound: witness guarantees shelving XP even
+        # when all prefix potions were already mixed at the start.
+        maximum = skill_points(guaranteed_xp(shelved=horizon))
+        return {name: code for name, code in SKILL_POINTS.items()
+                if code - 150000000 <= maximum}
+
     def create_regions(self):
         self.pack_names = {code:name for name,code in self.pack_items.items()}
         region = Region("Menu", self.player, self.multiworld)
         active = self.milestone_locations() | self.completion_locations() | self.potion_locations() | (D['beakers'] if self.beaker_checks_enabled() else {})
-        if self.skill_checks():
-            active.update(SKILL_POINTS)
+        active.update(self.skill_point_locations())
         for name, code in active.items():
             loc = Location(self.player, name, code, region)
             if owner_only(self, name):
