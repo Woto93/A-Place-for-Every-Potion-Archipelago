@@ -54,5 +54,28 @@ class ScalingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             licenses.choose_size(5,2,5,198,1000)
 
+
+class StartProgressionTests(unittest.TestCase):
+    def test_reduced_horizon_first_check(self):
+        for horizon in (1, 5, 100, 500, 1000, 4160):
+            for n in (1, min(2, horizon), horizon):
+                values = counts.scaled_thresholds(n, horizon)
+                self.assertEqual(values[0], 1)
+                self.assertEqual(len(set(values)), n)
+                if n > 1:
+                    self.assertEqual(values[-1], horizon)
+
+    def test_initial_witness_access(self):
+        witness = licenses.LicensedWitness({0: frozenset(), 1: frozenset({'Unlock'}), 2: frozenset({'Unlock'})}, {0}, {0, 1, 2}, lambda m,d,s: 15*m+5*d)
+        self.assertEqual(witness.evaluate(0, 1)[:3], (1, 5, 1))
+        self.assertEqual(witness.evaluate(0, 3)[:3], (1, 5, 1))
+        self.assertEqual(witness.evaluate(witness.bits['Unlock'], 3)[:3], (3, 45, 3))
+
+    def test_license_cap_blocks_unlocked_potions(self):
+        witness = licenses.LicensedWitness({i: frozenset() for i in range(10)}, set(), set(range(10)), lambda m,d,s: 20*d)
+        for received in range(4):
+            cap = licenses.limit(1, 3, received)
+            self.assertEqual(witness.evaluate(0, cap)[0], min(10, cap))
+
 if __name__ == "__main__":
     unittest.main()
