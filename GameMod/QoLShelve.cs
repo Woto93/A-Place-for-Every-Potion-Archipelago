@@ -16,7 +16,7 @@ internal static class QoLShelve {
   log=writer;
   var a=Assembly.Load("CodeBase");
   var p=a.GetType("CodeBase.Components.Lab.LabPotionsPopulator",true);
-  var f=a.GetType("CodeBase.Components.Hero.HeroFacade",true);
+  var f=a.GetType("CodeBase.Components.Hero.HeroPotionPicker",true);
   held=AccessTools.Method(p,"HeldPotions"); homes=AccessTools.Method(p,"CollectFreeHomes"); shelve=AccessTools.Method(f,"ShelveInto");
   if(held==null||homes==null||shelve==null||homes.GetParameters().Length!=2||shelve.GetParameters().Length!=4)throw new InvalidOperationException("QoL native signatures unavailable");
   var list=homes.GetParameters()[1].ParameterType;
@@ -31,11 +31,11 @@ internal static class QoLShelve {
  internal static float Remaining=>Math.Max(0,until-Time.realtimeSinceStartup);
  internal static int Activate(){
   if(busy||ProgressiveQoL.ShelveLevel<2||Remaining>0||Traps.ShelveBlocked){log("QOL SHELVE SKIP busy/level/cooldown/trap");return 0;}
-  object hero=null;
+  object hero=null, picker=null;
   if(pop==null){log("QOL SHELVE SKIP lab missing");return 0;}
   int moved=0;busy=true;
   try{
-   hero=QoLCollect.Hero;if(hero==null){log("QOL SHELVE SKIP hero missing");return 0;}
+   picker=QoLCollect.Picker;hero=QoLCollect.Hero;if(hero==null||picker==null){log("QOL SHELVE SKIP hero missing");return 0;}
    if(!(Read(pop,"IsPopulated") is bool ready&&ready)||!(Read(hero,"IsSetup") is bool setup&&setup)){log("QOL SHELVE SKIP populated="+Read(pop,"IsPopulated")+" setup="+Read(hero,"IsSetup"));return 0;}
    var snapshot=QoLCollect.HandSnapshot();log("QOL SHELVE HAND count="+snapshot.Count);
    foreach(var bottle in snapshot){
@@ -50,7 +50,7 @@ internal static class QoLShelve {
      if(!(slot is Component c)||c==null||!c.gameObject.activeInHierarchy||QoLCollect.Flag(slot,"IsOccupied",true))continue;
      
      // CollectFreeHomes supplies native matching free slots; ShelveInto performs native validation.
-     bool ok=shelve.Invoke(hero,new object[]{bottle,slot,false,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;break;}
+     bool ok=shelve.Invoke(picker,new object[]{bottle,slot,false,false}) is bool success&&success;log("QOL SHELVE MOVE uid="+uid+" ok="+ok);if(ok){moved++;break;}
     }
    }
   }catch(Exception e){log("QOL SHELVE ERROR "+e.GetBaseException().Message);}
