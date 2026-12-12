@@ -48,14 +48,15 @@ def allocate(demands, capacities):
 def shared_sizes(specs, capacities):
     """Find a feasible vector, increasing dynamic sizes only; fixed sizes stay fixed."""
     from .license_preview import required
-    sizes={p:lo for p,(start,lo,hi) in specs.items()}
+    sizes={p:spec[1] for p,spec in specs.items()}
+    targets={p:spec[3] if len(spec)==4 else 4160 for p,spec in specs.items()}
     while True:
-        demands={p:required(specs[p][0],s) for p,s in sizes.items()}
+        demands={p:required(specs[p][0],s,targets[p]) for p,s in sizes.items()}
         if allocate(demands,capacities)==sum(demands.values()): return sizes
         candidates=[p for p,s in sizes.items() if s<specs[p][2]]
         if not candidates: raise ValueError('APFEP: shared remote license budget exhausted at maximum configured sizes')
         # Prefer the largest reduction in demand; stable player-ID tie break.
-        p=max(candidates,key=lambda p:(demands[p]-required(specs[p][0],sizes[p]+1),-sizes[p],-p))
+        p=max(candidates,key=lambda p:(demands[p]-required(specs[p][0],sizes[p]+1,targets[p]),-sizes[p],-p))
         sizes[p]+=1
 
 
