@@ -35,6 +35,10 @@ def scaled_count(mode, percentage, fixed_count, capacity=4160):
     raise ValueError("Unknown potion check scaling mode")
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=128)
 def scaled_thresholds(count, capacity=4160):
     """Evenly spaced count thresholds, including the first and last potion.
 
